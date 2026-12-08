@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>aPlay Beta Creator</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e5e7ef;
+    --brand:#7c3aed; --brand2:#10b981; --danger:#b91c1c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  button,input,textarea{font:inherit}
+  button{border:0;cursor:pointer}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .top img{width:40px;height:40px;border-radius:12px}
+  .top h1{margin:0;font-size:20px;font-weight:800}
+  .top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:16px}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+  input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{min-height:80px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{width:100%;padding:14px;border-radius:14px;font-weight:800;font-size:15px;background:var(--brand);color:#fff;margin-top:14px}
+  .btn:disabled{opacity:.6}
+  .btn.ghost{background:#eef1f7;color:var(--ink)}
+  .btn.danger{background:#fee2e2;color:var(--danger)}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+  .item .ico{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#1d5fd6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;overflow:hidden}
+  .item .ico img{width:100%;height:100%;object-fit:cover}
+  .item .meta{flex:1;min-width:0}
+  .item .name{font-weight:800;font-size:15px}
+  .item .sub{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+  .item .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .item .acts button{padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#eef1f7}
+  .empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90%;text-align:center}
+  .toast.on{opacity:1}
+  .badge{display:inline-block;background:#ede9fe;color:#5b21b6;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="img/aplay.png" alt="">
+    <div>
+      <h1>Beta Creator <span class="badge">BETA</span></h1>
+      <p>Creează aplicații beta pentru aPlay STORE</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Aplicație beta nouă</h2>
+    <label for="name">Nume aplicație</label>
+    <input id="name" placeholder="ex: MatePlus" maxlength="40" autocomplete="off">
+
+    <label for="url">URL (link aplicație web)</label>
+    <input id="url" type="url" placeholder="https://exemplu.com/app" autocomplete="off">
+
+    <label for="desc">Descriere</label>
+    <textarea id="desc" placeholder="Ce face aplicația…" maxlength="300"></textarea>
+
+    <div class="row2">
+      <div>
+        <label for="cat">Categorie</label>
+        <input id="cat" placeholder="Educație" maxlength="30" autocomplete="off">
+      </div>
+      <div>
+        <label for="ver">Versiune</label>
+        <input id="ver" placeholder="1.0.0" maxlength="12" autocomplete="off">
+      </div>
+    </div>
+
+    <label for="icon">URL icoană (opțional)</label>
+    <input id="icon" type="url" placeholder="https://…/icon.png" autocomplete="off">
+
+    <button class="btn" id="saveBtn" type="button">Salvează în localStorage</button>
+    <p class="hint">Datele se salvează local pe dispozitiv (cheia <code>aplay_user_betas</code>). aPlay STORE le citește de acolo, pe pagina de actualizări, după ce ești la ultima versiune.</p>
+  </div>
+
+  <div class="card">
+    <h2>Beta-urile tale</h2>
+    <div class="list" id="list"></div>
+    <button class="btn ghost" id="exportBtn" type="button" style="margin-top:12px">Exportă JSON (pentru aPlay STORE)</button>
+    <p class="hint">Pe telefon, aplicațiile diferite nu împart localStorage. Apasă Exportă, copiază textul, apoi în aPlay STORE → Aplicațiile tale BETA → Importă.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var KEY = 'aplay_user_betas';
+  var $ = function(s){ return document.querySelector(s); };
+
+  function toast(t){
+    var e = $('#toast');
+    e.textContent = t;
+    e.classList.add('on');
+    clearTimeout(e._t);
+    e._t = setTimeout(function(){ e.classList.remove('on'); }, 2600);
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+
+  function save(arr){
+    try{ localStorage.setItem(KEY, JSON.stringify(arr)); }
+    catch(e){ toast('Nu s-a putut salva (localStorage)'); }
+  }
+
+  function uid(){
+    return 'b_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+
+  function render(){
+    var list = $('#list');
+    var apps = load();
+    list.innerHTML = '';
+    if(!apps.length){
+      list.innerHTML = '<div class="empty">Nicio aplicație beta încă.<br>Completează formularul de mai sus.</div>';
+      return;
+    }
+    apps.slice().reverse().forEach(function(a){
+      var el = document.createElement('div');
+      el.className = 'item';
+      var letter = (a.name || '?').trim().charAt(0).toUpperCase() || '?';
+      var icoHtml = a.icon
+        ? '<img src="'+a.icon.replace(/"/g,'')+'" alt="" onerror="this.parentNode.textContent=\''+letter+'\'">'
+        : letter;
+      el.innerHTML =
+        '<div class="ico">'+icoHtml+'</div>'+
+        '<div class="meta">'+
+          '<div class="name"></div>'+
+          '<div class="sub"></div>'+
+          '<div class="sub"></div>'+
+          '<div class="acts">'+
+            '<button type="button" data-act="copy">Copiază URL</button>'+
+            '<button type="button" data-act="del" class="danger">Șterge</button>'+
+          '</div>'+
+        '</div>';
+      el.querySelector('.name').textContent = a.name + (a.version ? ' · v'+a.version : '');
+      el.querySelectorAll('.sub')[0].textContent = (a.category || 'Beta') + (a.description ? ' — ' + a.description : '');
+      el.querySelectorAll('.sub')[1].textContent = a.url || '';
+      el.querySelector('[data-act="copy"]').onclick = function(){
+        if(navigator.clipboard && a.url){
+          navigator.clipboard.writeText(a.url).then(function(){ toast('URL copiat'); }).catch(function(){ toast(a.url); });
+        } else toast(a.url || 'Fără URL');
+      };
+      el.querySelector('[data-act="del"]').onclick = function(){
+        var next = load().filter(function(x){ return x.id !== a.id; });
+        save(next);
+        render();
+        toast('Beta ștearsă');
+      };
+      list.appendChild(el);
+    });
+  }
+
+  $('#exportBtn').onclick = function(){
+    var apps = load();
+    if(!apps.length){ toast('Nu ai nicio beta de exportat'); return; }
+    var text = JSON.stringify(apps);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('JSON copiat în clipboard'); }).catch(function(){
+        prompt('Copiază acest JSON:', text);
+      });
+    } else {
+      prompt('Copiază acest JSON:', text);
+    }
+  };
+
+  $('#saveBtn').onclick = function(){
+    var name = ($('#name').value || '').trim();
+    var url = ($('#url').value || '').trim();
+    var desc = ($('#desc').value || '').trim();
+    var cat = ($('#cat').value || '').trim() || 'Beta';
+    var ver = ($('#ver').value || '').trim() || '1.0.0';
+    var icon = ($('#icon').value || '').trim();
+
+    if(!name){ toast('Completează numele'); return; }
+    if(!url){ toast('Completează URL-ul'); return; }
+    if(!/^https?:\/\//i.test(url)){ toast('URL-ul trebuie să înceapă cu http:// sau https://'); return; }
+
+    var apps = load();
+    apps.push({
+      id: uid(),
+      name: name,
+      url: url,
+      description: desc,
+      category: cat,
+      version: ver,
+      icon: icon,
+      createdAt: Date.now()
+    });
+    save(apps);
+    $('#name').value = '';
+    $('#url').value = '';
+    $('#desc').value = '';
+    $('#cat').value = '';
+    $('#ver').value = '';
+    $('#icon').value = '';
+    render();
+    toast('Beta salvată — vizibilă în aPlay STORE');
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

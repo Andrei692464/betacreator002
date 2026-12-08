@@ -1,0 +1,8 @@
+{
+  "name": "com.aplay.betacreator",
+  "displayName": "aPlay Beta Creator",
+  "version": "1.0.0",
+  "description": "Creează aplicații beta pentru aPlay STORE",
+  "main": "index.html",
+  "license": "Apache-2.0"
+}
